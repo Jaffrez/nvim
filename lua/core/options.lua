@@ -1,5 +1,5 @@
 if vim.g.neovide then
-    vim.opt.guifont = "Maple Mono NF CN:h13"
+    vim.opt.guifont = "Maple Mono NF:h13"
     vim.g.neovide_hide_mouse_when_typing = true
     vim.g.neovide_progress_bar_enabled = false
 end

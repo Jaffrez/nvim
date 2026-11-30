@@ -25,9 +25,9 @@
       "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
       "src": "https://github.com/saghen/blink.pairs"
     },
-    "c51": {
-      "rev": "10869c42712462a3c64a1d3ef605dca1c7598a7f",
-      "src": "https://github.com/Jaffrez/c51.nvim"
+    "blink.pairs": {
+      "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
+      "src": "https://github.com/saghen/blink.pairs"
     },
     "catppuccin": {
       "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
