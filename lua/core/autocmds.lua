@@ -21,3 +21,13 @@ if vim.g.neovide then
         callback = set_ime,
     })
 end
+
+-- keep markdown syntax concealed when navigating LSP hover windows
+vim.api.nvim_create_autocmd("BufWinEnter", {
+    callback = function(args)
+        if vim.bo[args.buf].buftype == "nofile" and vim.bo[args.buf].filetype == "markdown" then
+            vim.wo.conceallevel = 3
+            vim.wo.concealcursor = "nvic"
+        end
+    end,
+})

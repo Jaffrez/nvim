@@ -1,7 +1,7 @@
 {
   "plugins": {
     "arborist": {
-      "rev": "1a6b2cb16c72641e1311ceb165feb6e4bf30c8fa",
+      "rev": "6b546dbdc0c01c19dcf9a2af5f637eb4c8f88c81",
       "src": "https://github.com/arborist-ts/arborist.nvim"
     },
     "babel": {
@@ -18,14 +18,10 @@
       "src": "https://github.com/saghen/blink.indent"
     },
     "blink-lib": {
-      "rev": "fd9a48ebbe6ec30d5dfcc5b42c243941ccdca1aa",
+      "rev": "e53ebc7dbb1794c97788c85c7c6100c0403ff586",
       "src": "https://github.com/saghen/blink.lib"
     },
     "blink-pairs": {
-      "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
-      "src": "https://github.com/saghen/blink.pairs"
-    },
-    "blink.pairs": {
       "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
       "src": "https://github.com/saghen/blink.pairs"
     },
@@ -34,7 +30,7 @@
       "src": "https://github.com/catppuccin/nvim"
     },
     "conform": {
-      "rev": "016802de402556da54c36bd7359b441266b01cdd",
+      "rev": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82",
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "fidget": {
@@ -46,7 +42,7 @@
       "src": "https://github.com/OXY2DEV/foldtext.nvim"
     },
     "fzf-lua": {
-      "rev": "ded1c96d3d9d74634287d722431c26690968a4bf",
+      "rev": "ab9617d6f61075aec53d648416d61aa9c0b1f8cf",
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "heirline": {
@@ -58,11 +54,11 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "lspconfig": {
-      "rev": "443d92c6bea761ab54cdde46fb197a2b4d614bdd",
+      "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "markview": {
-      "rev": "aadb6d817577d553bbef61e8b9073f1bf4b87e08",
+      "rev": "120f9a1811e61859e3c68d7b0eae474068b41b95",
       "src": "https://github.com/OXY2DEV/markview.nvim"
     },
     "mason": {
@@ -70,27 +66,27 @@
       "src": "https://github.com/mason-org/mason.nvim"
     },
     "mini-icons": {
-      "rev": "fc90b3925a2a68282be06e28cfe0cbb366c75dad",
+      "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
       "src": "https://github.com/nvim-mini/mini.icons"
     },
     "mini-surround": {
-      "rev": "c17f9e2b2d685376b8ae7bb2cd8bb51dc7cd6d98",
+      "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/nvim-mini/mini.surround"
     },
     "neogit": {
-      "rev": "aa99b440b266bcf7e03399f149ed46f981555fa3",
+      "rev": "08e2f8f47de81ec9936633008ae6bbd9327a5fc5",
       "src": "https://github.com/neogitorg/neogit"
     },
     "project": {
-      "rev": "2f5b985e53b8e9381c488ea3b9bb7a2179b8cafd",
+      "rev": "a9544da01456eb0e1230eb41075dc062666c6497",
       "src": "https://github.com/DrKJeff16/project.nvim"
     },
     "rustaceanvim": {
-      "rev": "4d0179d02cff24252ad1afb5520a9e991344c6ef",
+      "rev": "280c3eceb0c37987fa72bbc3aa74665839480a6b",
       "src": "https://github.com/mrcjkb/rustaceanvim"
     },
     "tiny-inline-diagnostic": {
-      "rev": "46ae9b3c8f3039e96ff4497d190ad0aee091f30d",
+      "rev": "6e8ced487784ddc1e2dabf58a379b3d84b333b16",
       "src": "https://github.com/rachartier/tiny-inline-diagnostic.nvim"
     },
     "toggleterm": {
@@ -98,11 +94,11 @@
       "src": "https://github.com/akinsho/toggleterm.nvim"
     },
     "tree": {
-      "rev": "64db9d127c89fafd32ec320357691a142aebdd54",
+      "rev": "f264cbcdba9eaa554340bda78c97ba30467ae50b",
       "src": "https://github.com/Jaffrez/nvim-tree.lua"
     },
     "treesitter-context": {
-      "rev": "8decd73460d26ef0a0befb745d022dd1fc2c38b8",
+      "rev": "67f432e59ebddc2a65535b81750cb68e73d11e01",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "treesitter-textobjects": {
