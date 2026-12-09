@@ -1,14 +1,15 @@
 require("mason").setup({})
 
 local ensure_installed = {
-    -- lsp
+    -- LSP
     "lua-language-server",
     "rust-analyzer",
     "clangd",
     "basedpyright",
-    -- formatter
-    "stylua",
     "ruff",
+
+    -- Formatters
+    "stylua",
     "clang-format",
 }
 
@@ -36,4 +37,10 @@ end, {
     desc = "Install missing Mason packages",
 })
 
-vim.keymap.set("n", "<leader>lm", "<cmd>Mason<cr>", { desc = "Open Mason" })
+vim.keymap.set("n", "<leader>mm", "<cmd>Mason<CR>", {
+    desc = "Open Mason",
+})
+
+vim.keymap.set("n", "<leader>ms", "<cmd>MasonSync<CR>", {
+    desc = "Sync Tools",
+})

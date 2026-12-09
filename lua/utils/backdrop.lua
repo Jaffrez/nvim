@@ -13,19 +13,26 @@ local function dimensions()
     return vim.o.columns, math.max(1, vim.o.lines - vim.o.cmdheight - 1)
 end
 
-function M.close()
-    if window and api.nvim_win_is_valid(window) then
-        api.nvim_win_close(window, true)
+function M.close(expected_window)
+    if expected_window and window ~= expected_window then
+        return
     end
 
-    if buffer and api.nvim_buf_is_valid(buffer) then
-        api.nvim_buf_delete(buffer, { force = true })
-    end
+    local win = window
+    local buf = buffer
 
     window = nil
     buffer = nil
 
     api.nvim_clear_autocmds({ group = group })
+
+    if win and api.nvim_win_is_valid(win) then
+        api.nvim_win_close(win, true)
+    end
+
+    if buf and api.nvim_buf_is_valid(buf) then
+        api.nvim_buf_delete(buf, { force = true })
+    end
 end
 
 function M.open(opts)

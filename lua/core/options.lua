@@ -1,15 +1,3 @@
-if vim.g.neovide then
-    vim.opt.guifont = "Maple Mono NF CN:h13"
-    vim.g.neovide_hide_mouse_when_typing = true
-    vim.g.neovide_progress_bar_enabled = false
-end
-
-vim.g.mapleader = " "
-vim.g.maplocalleader = " "
-
--- for treesitter-textobjects
-vim.g.no_plugin_maps = true
-
 vim.opt.number = true
 vim.opt.numberwidth = 2
 
@@ -18,8 +6,8 @@ vim.opt.cursorlineopt = "number"
 
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
+vim.opt.softtabstop = -1
 vim.opt.expandtab = true
-vim.opt.softtabstop = 4
 
 vim.opt.mouse = ""
 
@@ -31,12 +19,13 @@ end)
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
-vim.opt.fillchars = {
+vim.opt.fillchars:append({
     eob = " ",
-}
+})
 
 vim.opt.splitbelow = true
 vim.opt.splitright = true
+vim.opt.splitkeep = "screen"
 
 vim.opt.laststatus = 3
 
@@ -56,23 +45,25 @@ vim.opt.termguicolors = true
 
 vim.opt.signcolumn = "yes"
 
-vim.opt.showcmd = false
-
 vim.opt.ruler = false
 
-vim.opt.cmdheight = 1
-
 vim.opt.shadafile = "NONE"
-
--- use treesitter for folding
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.opt.foldlevel = 99
-vim.opt.foldlevelstart = 99
 
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
-vim.opt.shortmess:append("sI")
+vim.opt.shortmess:append("I")
 
-vim.opt.title = false
+vim.opt.linebreak = true
+vim.opt.shiftround = true
+
+vim.opt.modeline = false
+
+vim.g.termfeatures = {
+    osc52 = false,
+}
+
+-- for treesitter text objects
+vim.g.no_plugin_maps = true
+
+vim.cmd("syntax off")

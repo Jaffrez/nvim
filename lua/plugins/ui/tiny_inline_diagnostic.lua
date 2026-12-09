@@ -4,5 +4,8 @@ require("tiny-inline-diagnostic").setup({
         multilines = {
             enabled = true,
         },
+        virt_texts = {
+            priority = 2048,
+        },
     },
 })

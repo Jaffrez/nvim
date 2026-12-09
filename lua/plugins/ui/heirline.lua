@@ -1,6 +1,5 @@
-local colors = require("catppuccin.palettes").get_palette("frappe")
+local colors = require("catppuccin.palettes").get_palette("macchiato")
 local icons = require("mini.icons")
-local neogit = require("neogit.lib.git")
 
 local function escape(text)
     return (text:gsub("%%", "%%%%"))
@@ -9,6 +8,8 @@ end
 local redraw_status = vim.schedule_wrap(function()
     vim.cmd.redrawstatus()
 end)
+
+-- Mode
 
 local mode_names = {
     n = "NORMAL",
@@ -46,7 +47,11 @@ local mode = {
             return "  %-8(" .. self.label .. "%)"
         end,
         hl = function(self)
-            return { fg = colors.base, bg = self.color, bold = true }
+            return {
+                fg = colors.base,
+                bg = self.color,
+                bold = true,
+            }
         end,
     },
     {
@@ -62,23 +67,30 @@ local mode = {
     },
 }
 
+-- Cursor position
+
 local position = {
     provider = " %-10(%P %l:%c%)",
     hl = { fg = colors.overlay1 },
 }
 
+-- File information
+
 local file = {
     init = function(self)
-        self.icon = icons.get("file", vim.api.nvim_buf_get_name(0))
-        self.name = vim.fn.expand("%:t")
-        if self.name == "" then
-            self.name = "[No Name]"
-        end
-        if self.name:find("toggleterm", 1, true) then
+        local path = vim.api.nvim_buf_get_name(0)
+        local buftype = vim.bo.buftype
+        local filetype = vim.bo.filetype
+
+        if buftype == "terminal" then
+            self.icon = ""
             self.name = "Terminal"
-        end
-        if self.name:find("NvimTree") then
-            self.name = "Explorer"
+        elseif path == "" then
+            self.icon = icons.get("filetype", filetype)
+            self.name = "[No Name]"
+        else
+            self.icon = icons.get("file", path)
+            self.name = vim.fs.basename(path)
         end
     end,
     {
@@ -89,47 +101,71 @@ local file = {
         provider = function(self)
             return escape(self.icon .. " " .. self.name .. " ")
         end,
-        hl = { fg = colors.base, bg = colors.red },
+        hl = {
+            fg = colors.base,
+            bg = colors.red,
+        },
     },
     {
         condition = function()
             return vim.bo.modified
         end,
         provider = "[+] ",
-        hl = { fg = colors.base, bg = colors.red },
+        hl = {
+            fg = colors.base,
+            bg = colors.red,
+        },
     },
 }
+
+-- Directory
 
 local directory = {
     {
         provider = "",
-        hl = { fg = colors.flamingo, bg = colors.red },
+        hl = {
+            fg = colors.flamingo,
+            bg = colors.red,
+        },
     },
     {
         provider = function()
-            return "  " .. escape(vim.fn.expand("%:p:h:t")) .. " "
+            local path = vim.api.nvim_buf_get_name(0)
+            local dir
+
+            if vim.bo.buftype == "" and path ~= "" then
+                dir = vim.fs.dirname(path)
+            else
+                dir = vim.fn.getcwd()
+            end
+
+            dir = dir or vim.fn.getcwd()
+
+            local name = vim.fs.basename(dir)
+
+            if name == "" then
+                name = dir
+            end
+
+            return "  " .. escape(name) .. " "
         end,
-        hl = { fg = colors.base, bg = colors.flamingo },
+        hl = {
+            fg = colors.base,
+            bg = colors.flamingo,
+        },
     },
 }
 
-local lsp = {
-    condition = function(self)
-        self.clients = vim.lsp.get_clients({ bufnr = 0 })
-        return #self.clients > 0
-    end,
-    init = function(self)
-        local clients = self.clients
-        local names, seen = {}, {}
-        self.healthy = #clients > 0
+-- LSP clients
 
-        for _, client in ipairs(clients) do
+local lsp = {
+    init = function(self)
+        local names, seen = {}, {}
+
+        for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
             if not seen[client.name] then
                 names[#names + 1] = client.name
                 seen[client.name] = true
-            end
-            if not client.initialized or client:is_stopped() then
-                self.healthy = false
             end
         end
 
@@ -137,31 +173,37 @@ local lsp = {
         self.names = table.concat(names, ", ")
     end,
     {
-        provider = " ",
-        hl = function(self)
-            return { fg = self.healthy and colors.green or colors.yellow }
+        condition = function(self)
+            return self.names ~= ""
         end,
-    },
-    {
-        provider = function(self)
-            return escape(self.names) .. " "
-        end,
-        hl = { fg = colors.text },
-    },
-    update = {
-        "LspAttach",
-        "LspDetach",
-        "BufEnter",
-        callback = redraw_status,
+        {
+            provider = " ",
+            hl = { fg = colors.green },
+        },
+        {
+            provider = function(self)
+                return escape(self.names) .. " "
+            end,
+            hl = { fg = colors.text },
+        },
     },
 }
+
+vim.api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
+    group = vim.api.nvim_create_augroup("HeirlineLsp", {
+        clear = true,
+    }),
+    callback = redraw_status,
+})
+
+-- Diagnostics
 
 local severity = vim.diagnostic.severity
 
 local function diagnostic_item(level, icon, highlight)
     return {
         condition = function(self)
-            return self.counts[level] > 0
+            return (self.counts[level] or 0) > 0
         end,
         provider = function(self)
             return icon .. " " .. self.counts[level] .. " "
@@ -172,18 +214,7 @@ end
 
 local diagnostics = {
     init = function(self)
-        self.counts = {
-            [severity.ERROR] = 0,
-            [severity.WARN] = 0,
-            [severity.INFO] = 0,
-            [severity.HINT] = 0,
-        }
-        for _, diagnostic in ipairs(vim.diagnostic.get(0)) do
-            local level = diagnostic.severity
-            if self.counts[level] then
-                self.counts[level] = self.counts[level] + 1
-            end
-        end
+        self.counts = vim.diagnostic.count(0)
     end,
     diagnostic_item(severity.ERROR, "", "DiagnosticError"),
     diagnostic_item(severity.WARN, "", "DiagnosticWarn"),
@@ -192,17 +223,52 @@ local diagnostics = {
     update = {
         "DiagnosticChanged",
         "BufEnter",
+        "WinEnter",
         callback = redraw_status,
     },
 }
 
-local align = { provider = "%=" }
+local git = {
+    init = function(self)
+        self.head = vim.b.gitsigns_head
+
+        if vim.bo.buftype ~= "" or vim.api.nvim_buf_get_name(0) == "" then
+            self.head = vim.g.gitsigns_head
+        end
+    end,
+    {
+        condition = function(self)
+            return self.head ~= nil and self.head ~= ""
+        end,
+        provider = function(self)
+            return "  " .. escape(self.head) .. " "
+        end,
+        hl = { fg = colors.mauve },
+    },
+}
+
+vim.api.nvim_create_autocmd("User", {
+    group = vim.api.nvim_create_augroup("HeirlineGit", {
+        clear = true,
+    }),
+    pattern = "GitSignsUpdate",
+    callback = redraw_status,
+})
+
+-- Alignment
+
+local align = {
+    provider = "%=",
+}
+
+-- Setup
 
 require("heirline").setup({
     statusline = {
         hl = { bg = colors.surface0 },
         mode,
         position,
+        git,
         align,
         diagnostics,
         align,

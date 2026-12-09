@@ -1,4 +1,9 @@
-require("blink.cmp").setup({
+local cmp = require("blink.cmp")
+
+local opts = {
+    fuzzy = {
+        implementation = "rust",
+    },
     keymap = {
         preset = "super-tab",
         ["<C-j>"] = { "select_next", "fallback" },
@@ -31,17 +36,22 @@ require("blink.cmp").setup({
             auto_show_delay_ms = 500,
         },
     },
-    fuzzy = {
-        implementation = "prefer_rust_with_warning",
-    },
     sources = {
-        default = { "lazydev", "lsp", "path", "snippets", "buffer" },
-        providers = {
-            lazydev = {
-                name = "LazyDev",
-                module = "lazydev.integrations.blink",
-                score_offset = 100,
-            },
-        },
-    },
-})
+        default = { "lsp", "path", "snippets", "buffer" },
+    }
+}
+
+if cmp.library_available() then
+    cmp.setup(opts)
+else
+    cmp.build()
+        :on_resolve(vim.schedule_wrap(function()
+            cmp.setup(opts)
+        end))
+        :on_reject(vim.schedule_wrap(function(err)
+            vim.notify(
+                "Failed to build blink.cmp: " .. tostring(err),
+                vim.log.levels.ERROR
+            )
+        end))
+end

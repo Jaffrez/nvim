@@ -1,27 +1,18 @@
 {
   "plugins": {
     "arborist": {
-      "rev": "6b546dbdc0c01c19dcf9a2af5f637eb4c8f88c81",
+      "rev": "6af144eaad0a3ec38e1a7129e161ce0774b13adc",
       "src": "https://github.com/arborist-ts/arborist.nvim"
     },
-    "babel": {
-      "rev": "6c06b7dcc94d1940ea92a19af127e0f931452ee0",
-      "src": "https://github.com/acidsugarx/babel.nvim"
+    "blink_cmp": {
+      "rev": "548789e0c5c799405d78fca3c89b2f855c1e5d10",
+      "src": "https://github.com/saghen/blink.cmp"
     },
-    "blink-cmp": {
-      "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
-      "src": "https://github.com/Saghen/blink.cmp",
-      "version": "1.0.0 - 2.0.0"
-    },
-    "blink-indent": {
-      "rev": "2e9c9768affeaf3a48b2dc329eb59763012f79f6",
-      "src": "https://github.com/saghen/blink.indent"
-    },
-    "blink-lib": {
+    "blink_lib": {
       "rev": "e53ebc7dbb1794c97788c85c7c6100c0403ff586",
       "src": "https://github.com/saghen/blink.lib"
     },
-    "blink-pairs": {
+    "blink_pairs": {
       "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
       "src": "https://github.com/saghen/blink.pairs"
     },
@@ -37,13 +28,13 @@
       "rev": "9e0201673e08e997e7cf52afca5565c70bd117f3",
       "src": "https://github.com/j-hui/fidget.nvim"
     },
-    "foldtext": {
-      "rev": "bfe4c68c7b318139e9b11124b7324e95cfd9f283",
-      "src": "https://github.com/OXY2DEV/foldtext.nvim"
-    },
-    "fzf-lua": {
+    "fzf_lua": {
       "rev": "ab9617d6f61075aec53d648416d61aa9c0b1f8cf",
       "src": "https://github.com/ibhagwan/fzf-lua"
+    },
+    "gitsigns": {
+      "rev": "c932f605baf74156ecfd2f6de4e498cdb815e310",
+      "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "heirline": {
       "rev": "fae936abb5e0345b85c3a03ecf38525b0828b992",
@@ -57,35 +48,35 @@
       "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
-    "markview": {
-      "rev": "120f9a1811e61859e3c68d7b0eae474068b41b95",
-      "src": "https://github.com/OXY2DEV/markview.nvim"
-    },
     "mason": {
       "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
       "src": "https://github.com/mason-org/mason.nvim"
     },
-    "mini-icons": {
+    "mini_files": {
+      "rev": "bf671396edd8b462c98044376582bb3a2ce79a80",
+      "src": "https://github.com/nvim-mini/mini.files"
+    },
+    "mini_icons": {
       "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
       "src": "https://github.com/nvim-mini/mini.icons"
     },
-    "mini-surround": {
+    "mini_surround": {
       "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/nvim-mini/mini.surround"
     },
     "neogit": {
-      "rev": "08e2f8f47de81ec9936633008ae6bbd9327a5fc5",
+      "rev": "0c367e58fd263505b97659343bbaa66abc0e6515",
       "src": "https://github.com/neogitorg/neogit"
     },
     "project": {
-      "rev": "a9544da01456eb0e1230eb41075dc062666c6497",
+      "rev": "40097f786676ebf629fe2e09af59479b15277a7d",
       "src": "https://github.com/DrKJeff16/project.nvim"
     },
-    "rustaceanvim": {
-      "rev": "280c3eceb0c37987fa72bbc3aa74665839480a6b",
-      "src": "https://github.com/mrcjkb/rustaceanvim"
+    "render_markdown": {
+      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
+      "src": "https://github.com/meanderingprogrammer/render-markdown.nvim"
     },
-    "tiny-inline-diagnostic": {
+    "tiny_inline_diagnostic": {
       "rev": "6e8ced487784ddc1e2dabf58a379b3d84b333b16",
       "src": "https://github.com/rachartier/tiny-inline-diagnostic.nvim"
     },
@@ -93,19 +84,15 @@
       "rev": "9a88eae817ef395952e08650b3283726786fb5fb",
       "src": "https://github.com/akinsho/toggleterm.nvim"
     },
-    "tree": {
-      "rev": "f264cbcdba9eaa554340bda78c97ba30467ae50b",
-      "src": "https://github.com/Jaffrez/nvim-tree.lua"
-    },
-    "treesitter-context": {
+    "treesitter_context": {
       "rev": "67f432e59ebddc2a65535b81750cb68e73d11e01",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
-    "treesitter-textobjects": {
+    "treesitter_textobjects": {
       "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects"
     },
-    "which-key": {
+    "which_key": {
       "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
       "src": "https://github.com/folke/which-key.nvim"
     }
