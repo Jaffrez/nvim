@@ -1,0 +1,11 @@
+require("tiny-inline-diagnostic").setup({
+    preset = "minimal",
+    options = {
+        multilines = {
+            enabled = true,
+        },
+        virt_texts = {
+            priority = 2048,
+        },
+    },
+})
