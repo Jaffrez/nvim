@@ -9,14 +9,12 @@ local opts = {
 if pairs.library_available() then
     pairs.setup(opts)
 else
-    pairs.build()
+    pairs
+        .build()
         :on_resolve(vim.schedule_wrap(function()
             pairs.setup(opts)
         end))
         :on_reject(vim.schedule_wrap(function(err)
-            vim.notify(
-                "Failed to build blink.pairs: " .. tostring(err),
-                vim.log.levels.ERROR
-            )
+            vim.notify("Failed to build blink.pairs: " .. tostring(err), vim.log.levels.ERROR)
         end))
 end

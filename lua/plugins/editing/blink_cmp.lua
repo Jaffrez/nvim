@@ -38,7 +38,7 @@ local opts = {
     },
     sources = {
         default = { "lsp", "path", "snippets", "buffer" },
-    }
+    },
 }
 
 if cmp.library_available() then
@@ -49,9 +49,6 @@ else
             cmp.setup(opts)
         end))
         :on_reject(vim.schedule_wrap(function(err)
-            vim.notify(
-                "Failed to build blink.cmp: " .. tostring(err),
-                vim.log.levels.ERROR
-            )
+            vim.notify("Failed to build blink.cmp: " .. tostring(err), vim.log.levels.ERROR)
         end))
 end
