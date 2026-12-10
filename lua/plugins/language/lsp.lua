@@ -2,6 +2,14 @@ vim.lsp.config("*", {
     capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
 
+vim.lsp.config("clangd", {
+    cmd = {
+        "clangd",
+        "--background-index",
+        "--query-driver=C:/Users/Jaffrez/scoop/apps/gcc-arm-none-eabi/current/bin/arm-none-eabi-gcc.exe",
+    },
+})
+
 vim.lsp.enable({
     "lua_ls",
     "clangd",
