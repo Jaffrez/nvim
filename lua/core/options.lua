@@ -47,8 +47,6 @@ vim.opt.signcolumn = "yes"
 
 vim.opt.ruler = false
 
-vim.opt.shadafile = "NONE"
-
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 

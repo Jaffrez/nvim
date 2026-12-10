@@ -15,5 +15,12 @@ require("arborist").setup({
         "toml",
         "yaml",
         "latex",
+        "json",
+        "bash",
+        "vim",
+        "vimdoc",
+        "nu",
+        "gitcommit",
+        "diff",
     },
 })

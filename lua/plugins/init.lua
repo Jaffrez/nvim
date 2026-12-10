@@ -40,14 +40,14 @@ require("plugins.treesitter.arborist")
 require("plugins.treesitter.context")
 require("plugins.treesitter.text_objects")
 
-require("plugins.editing.blink_cmp")
-require("plugins.editing.mini_surround")
-require("plugins.editing.blink_pairs")
-
 require("plugins.language.mason")
 require("plugins.language.lsp")
 require("plugins.language.lazydev")
 require("plugins.language.conform")
+
+require("plugins.editing.blink_cmp")
+require("plugins.editing.mini_surround")
+require("plugins.editing.blink_pairs")
 
 require("plugins.navigation.fzf_lua")
 require("plugins.navigation.project")

@@ -2,13 +2,12 @@ vim.lsp.config("*", {
     capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
 
-vim.lsp.config("clangd", {
-    cmd = {
-        "clangd",
-        "--background-index",
-        "--query-driver=C:/Users/Jaffrez/scoop/apps/gcc-arm-none-eabi/current/bin/arm-none-eabi-gcc.exe",
-    },
-})
+local arm_gcc = vim.fn.exepath("arm-none-eabi-gcc")
+local clangd_cmd = { "clangd", "--background-index" }
+if arm_gcc ~= "" then
+    table.insert(clangd_cmd, "--query-driver=" .. arm_gcc:gsub("\\", "/"))
+end
+vim.lsp.config("clangd", { cmd = clangd_cmd })
 
 vim.lsp.enable({
     "lua_ls",
