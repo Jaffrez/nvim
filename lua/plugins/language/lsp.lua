@@ -9,6 +9,29 @@ if arm_gcc ~= "" then
 end
 vim.lsp.config("clangd", { cmd = clangd_cmd })
 
+local xmake_library = "D:/xmake_luals/library"
+
+vim.lsp.config("lua_ls", {
+    on_init = function(client)
+        local root = client.root_dir
+        if not root or not vim.uv.fs_stat(vim.fs.joinpath(root, "xmake.lua")) then
+            return
+        end
+
+        local settings = vim.deepcopy(client.settings)
+        settings.Lua = settings.Lua or {}
+        settings.Lua.workspace = settings.Lua.workspace or {}
+        local ws = settings.Lua.workspace
+        ws.library = ws.library or {}
+        if not vim.tbl_contains(ws.library, xmake_library) then
+            table.insert(ws.library, xmake_library)
+        end
+
+        client.settings = settings
+        client:notify("workspace/didChangeConfiguration", { settings = settings })
+    end,
+})
+
 vim.lsp.enable({
     "lua_ls",
     "clangd",

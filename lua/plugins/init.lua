@@ -10,6 +10,7 @@ vim.pack.add({
     { src = "https://github.com/akinsho/toggleterm.nvim", name = "toggleterm" },
     { src = "https://github.com/meanderingprogrammer/render-markdown.nvim", name = "render_markdown" },
     { src = "https://github.com/folke/which-key.nvim", name = "which_key" },
+    { src = "https://github.com/Bekaboo/dropbar.nvim", name = "dropbar" },
     -- treesitter
     { src = "https://github.com/arborist-ts/arborist.nvim", name = "arborist" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter-context", name = "treesitter_context" },
@@ -61,3 +62,4 @@ require("plugins.ui.tiny_inline_diagnostic")
 require("plugins.ui.toggleterm")
 require("plugins.ui.render_markdown")
 require("plugins.ui.which_key")
+require("plugins.ui.dropbar")
