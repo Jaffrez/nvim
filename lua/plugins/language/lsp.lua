@@ -32,6 +32,19 @@ vim.lsp.config("lua_ls", {
     end,
 })
 
+vim.lsp.config("rust_analyzer", {
+    settings = {
+        ["rust-analyzer"] = {
+            cargo = {
+                autoreload = true,
+            },
+            files = {
+                watcher = "server",
+            },
+        },
+    },
+})
+
 vim.lsp.enable({
     "lua_ls",
     "clangd",

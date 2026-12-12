@@ -39,7 +39,7 @@ local mode_colors = {
 
 local mode = {
     init = function(self)
-        self.label = mode_names[vim.fn.mode(1):sub(1, 1)] or "UNKNOWN"
+        self.label = mode_names[vim.api.nvim_get_mode().mode:sub(1, 1)] or "UNKNOWN"
         self.color = mode_colors[self.label] or colors.overlay1
     end,
     {
@@ -59,11 +59,6 @@ local mode = {
         hl = function(self)
             return { fg = self.color }
         end,
-    },
-    update = {
-        "ModeChanged",
-        pattern = "*:*",
-        callback = redraw_status,
     },
 }
 
@@ -276,4 +271,15 @@ require("heirline").setup({
         file,
         directory,
     },
+})
+
+vim.api.nvim_create_autocmd({
+    "ModeChanged",
+    "BufEnter",
+    "WinEnter",
+    "TermLeave",
+    "TermClose",
+}, {
+    group = vim.api.nvim_create_augroup("HeirlineMode", { clear = true }),
+    callback = redraw_status,
 })

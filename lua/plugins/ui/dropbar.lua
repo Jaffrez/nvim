@@ -105,15 +105,16 @@ if vim.g.neovide then
     local function refresh()
         local win = vim.api.nvim_get_current_win()
         local buf = vim.api.nvim_win_get_buf(win)
+        local buftype = vim.bo[buf].buftype
 
-        -- Keep the breadcrumb when entering floating windows.
-        if vim.api.nvim_win_get_config(win).relative ~= "" then
+        -- Preserve breadcrumbs in floating and terminal windows.
+        if vim.api.nvim_win_get_config(win).relative ~= "" or buftype == "terminal" then
             return
         end
 
         active_bar = nil
 
-        if vim.bo[buf].buftype == "" and enabled(buf, win) then
+        if buftype == "" and enabled(buf, win) then
             active_bar = _G.dropbar.bars[buf][win]
             active_bar:update()
         end

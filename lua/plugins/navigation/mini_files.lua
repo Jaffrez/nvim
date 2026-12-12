@@ -2,8 +2,10 @@ local files = require("mini.files")
 local api = vim.api
 
 local states = {}
-local sort
+local git_available = vim.fn.executable("git") == 1
+local git_timeout = 500
 
+-- Get the explorer state for the current tabpage.
 local function get_state()
     local tab = api.nvim_get_current_tabpage()
 
@@ -13,141 +15,128 @@ local function get_state()
             show_gitignored = false,
             cache = {},
             ticks = {},
-            pending = false,
-            scheduled = false,
         }
     end
 
-    return states[tab], tab
+    return states[tab]
 end
 
--- Refresh only when no directory buffer has pending edits.
-local function refresh(state, tab)
-    if
-        states[tab] ~= state
-        or api.nvim_get_current_tabpage() ~= tab
-        or not state.pending
-        or not files.get_explorer_state()
-        or api.nvim_get_mode().mode ~= "n"
-    then
-        return
+-- Generate a Git-compatible relative path.
+local function git_path(entry)
+    local path = "./" .. entry.name
+
+    if entry.fs_type == "directory" then
+        path = path .. "/"
+    end
+
+    return path
+end
+
+-- Query Git synchronously and cache the result.
+local function get_ignored(state, entries)
+    if not git_available or #entries == 0 then
+        return {}
+    end
+
+    local dir = vim.fs.dirname(entries[1].path)
+
+    if not vim.fs.root(dir, ".git") then
+        return {}
+    end
+
+    local paths = vim.tbl_map(git_path, entries)
+
+    table.sort(paths)
+
+    local signature = table.concat(paths, "\0")
+    local cached = state.cache[dir]
+
+    if cached and cached.signature == signature then
+        return cached.ignored
+    end
+
+    local ok, result = pcall(function()
+        return vim.system({
+            "git",
+            "check-ignore",
+            "--stdin",
+            "-z",
+        }, {
+            cwd = dir,
+            stdin = signature .. "\0",
+            text = false,
+        }):wait(git_timeout)
+    end)
+
+    -- Exit code 0: some paths are ignored.
+    -- Exit code 1: no paths are ignored.
+    -- Other exit codes indicate an error.
+    if not ok or (result.code ~= 0 and result.code ~= 1) then
+        return {}
+    end
+
+    local ignored = {}
+
+    for path in (result.stdout or ""):gmatch("[^%z]+") do
+        ignored[path] = true
+    end
+
+    state.cache[dir] = {
+        signature = signature,
+        ignored = ignored,
+    }
+
+    return ignored
+end
+
+-- Filter directory entries before rendering.
+local function sort(entries)
+    if #entries == 0 then
+        return entries
+    end
+
+    local state = get_state()
+    local ignored = {}
+
+    if not state.show_gitignored then
+        ignored = get_ignored(state, entries)
+    end
+
+    local filtered = vim.tbl_filter(function(entry)
+        local dotfile = vim.startswith(entry.name, ".")
+
+        return (state.show_dotfiles or not dotfile) and not ignored[git_path(entry)]
+    end, entries)
+
+    return files.default_sort(filtered)
+end
+
+-- Check for pending directory buffer edits.
+local function can_refresh(state)
+    if not files.get_explorer_state() then
+        return false
     end
 
     for buf, tick in pairs(state.ticks) do
-        if api.nvim_buf_is_valid(buf) and api.nvim_buf_get_changedtick(buf) ~= tick then
-            return
+        if not api.nvim_buf_is_valid(buf) then
+            state.ticks[buf] = nil
+        elseif api.nvim_buf_get_changedtick(buf) ~= tick then
+            vim.notify("Mini.files: Synchronize pending changes first", vim.log.levels.WARN)
+
+            return false
         end
     end
 
-    state.pending = false
+    return true
+end
 
+-- Update the explorer immediately.
+local function refresh()
     files.refresh({
         content = {
             sort = sort,
         },
     })
-end
-
--- Coalesce multiple refresh requests.
-local function request_refresh(state, tab)
-    state.pending = true
-
-    if state.scheduled then
-        return
-    end
-
-    state.scheduled = true
-
-    vim.defer_fn(function()
-        state.scheduled = false
-        refresh(state, tab)
-    end, 30)
-end
-
--- Query Git asynchronously.
-local function query_git(state, tab, dir, signature)
-    local item = {
-        signature = signature,
-        ignored = {},
-    }
-
-    state.cache[dir] = item
-
-    local ok, err = pcall(
-        vim.system,
-        {
-            "git",
-            "check-ignore",
-            "--stdin",
-            "-z",
-        },
-        {
-            cwd = dir,
-            stdin = signature .. "\0",
-            text = false,
-            timeout = 2000,
-        },
-        vim.schedule_wrap(function(result)
-            if states[tab] ~= state or state.cache[dir] ~= item then
-                return
-            end
-
-            if result.code ~= 0 then
-                return
-            end
-
-            for name in (result.stdout or ""):gmatch("[^%z]+") do
-                item.ignored[name] = true
-            end
-
-            if not state.show_gitignored and next(item.ignored) ~= nil then
-                request_refresh(state, tab)
-            end
-        end)
-    )
-
-    if not ok then
-        vim.notify("Mini.files: Failed to start Git: " .. tostring(err), vim.log.levels.WARN)
-    end
-
-    return item
-end
-
--- Filter and sort directory entries.
-sort = function(entries)
-    if #entries == 0 then
-        return entries
-    end
-
-    local state, tab = get_state()
-    local ignored = {}
-
-    if not state.show_gitignored then
-        local dir = vim.fs.dirname(entries[1].path)
-
-        local names = vim.tbl_map(function(entry)
-            return entry.name
-        end, entries)
-
-        table.sort(names)
-
-        local signature = table.concat(names, "\0")
-        local item = state.cache[dir]
-
-        if not item or item.signature ~= signature then
-            item = query_git(state, tab, dir, signature)
-        end
-
-        ignored = item.ignored
-    end
-
-    entries = vim.tbl_filter(function(entry)
-        local dotfile = vim.startswith(entry.name, ".")
-
-        return (state.show_dotfiles or not dotfile) and not ignored[entry.name]
-    end, entries)
-
-    return files.default_sort(entries)
 end
 
 files.setup({
@@ -205,30 +194,45 @@ api.nvim_create_autocmd("User", {
         local buf = args.data.buf_id
 
         vim.keymap.set("n", "g.", function()
-            local state, tab = get_state()
+            local state = get_state()
+
+            if not can_refresh(state) then
+                return
+            end
 
             state.show_dotfiles = not state.show_dotfiles
-            request_refresh(state, tab)
+
+            refresh()
         end, {
             buffer = buf,
             desc = "Toggle Dotfiles",
         })
 
         vim.keymap.set("n", "gI", function()
-            local state, tab = get_state()
+            local state = get_state()
+
+            if not can_refresh(state) then
+                return
+            end
 
             state.show_gitignored = not state.show_gitignored
-            request_refresh(state, tab)
+
+            refresh()
         end, {
             buffer = buf,
             desc = "Toggle Gitignored Files",
         })
 
         vim.keymap.set("n", "gR", function()
-            local state, tab = get_state()
+            local state = get_state()
+
+            if not can_refresh(state) then
+                return
+            end
 
             state.cache = {}
-            request_refresh(state, tab)
+
+            refresh()
         end, {
             buffer = buf,
             desc = "Refresh Gitignore Cache",
@@ -236,24 +240,7 @@ api.nvim_create_autocmd("User", {
     end,
 })
 
--- Retry refresh when it is safe to do so.
-api.nvim_create_autocmd({
-    "CursorHold",
-    "InsertLeave",
-    "TabEnter",
-}, {
-    group = group,
-    callback = function()
-        local tab = api.nvim_get_current_tabpage()
-        local state = states[tab]
-
-        if state and state.pending then
-            request_refresh(state, tab)
-        end
-    end,
-})
-
--- Discard session cache when the explorer closes.
+-- Discard session state when the explorer closes.
 api.nvim_create_autocmd("User", {
     group = group,
     pattern = "MiniFilesExplorerClose",
@@ -262,9 +249,22 @@ api.nvim_create_autocmd("User", {
     end,
 })
 
+-- Remove states belonging to closed tabpages.
+api.nvim_create_autocmd("TabClosed", {
+    group = group,
+    callback = function()
+        for tab in pairs(states) do
+            if not api.nvim_tabpage_is_valid(tab) then
+                states[tab] = nil
+            end
+        end
+    end,
+})
+
+-- Toggle the explorer.
 vim.keymap.set("n", "<leader>e", function()
     if files.close() == nil then
-        local path = vim.api.nvim_buf_get_name(0)
+        local path = api.nvim_buf_get_name(0)
 
         if vim.bo.buftype ~= "" or path == "" then
             path = vim.fn.getcwd()
@@ -272,8 +272,13 @@ vim.keymap.set("n", "<leader>e", function()
 
         files.open(path)
     end
-end, { desc = "Toggle Explorer" })
+end, {
+    desc = "Toggle Explorer",
+})
 
+-- Explore the current working directory.
 vim.keymap.set("n", "<leader>E", function()
     files.open(vim.fn.getcwd(), false)
-end, { desc = "Explore Working Directory" })
+end, {
+    desc = "Explore Working Directory",
+})
